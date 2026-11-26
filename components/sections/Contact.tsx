@@ -3,90 +3,56 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { motion, AnimatePresence } from "framer-motion";
+import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import {
-  User, Building2, Mail, Phone, ChevronDown, FileText,
-  CheckCircle2, AlertCircle, ArrowRight, Send, Clock, MessageSquare, Shield,
-} from "lucide-react";
-import { contactFormSchema, type ContactFormData } from "@/lib/validations";
-import Button from "@/components/ui/Button";
-import Badge from "@/components/ui/Badge";
-import ScrollReveal from "@/components/animations/ScrollReveal";
+  budgetLabels,
+  budgetValues,
+  contactFormSchema,
+  serviceLabels,
+  serviceValues,
+  type ContactFormData,
+  type ServiceValue,
+} from "@/lib/validations";
 import { siteConfig } from "@/lib/config";
 
-const serviceOptions: { value: ContactFormData["service"]; label: string }[] = [
-  { value: "ai-photography",      label: "AI Product Photography & Commercials" },
-  { value: "voice-agents",        label: "AI Voice Agents" },
-  { value: "website-development", label: "Website Development" },
-  { value: "automation",          label: "Business Process Automation" },
-  { value: "multiple",            label: "Multiple Services" },
-  { value: "not-sure",            label: "Not Sure Yet — Need Guidance" },
-];
+type Status = "idle" | "loading" | "success" | "error";
 
-const infoCards = [
-  { icon: Clock,         title: "Response Time",  description: "Within one business day",       color: "#3ec5c0" },
-  { icon: MessageSquare, title: "Strategy Call",  description: "30-minute focused consultation", color: "#c9a97a" },
-  { icon: Shield,        title: "Confidential",   description: "Your details are never shared",  color: "#7dd4d0" },
-];
+const labelClass = "mb-2 block text-[15px] font-semibold text-ink";
 
-function Field({ label, error, required, children }: {
-  label: string; error?: string; required?: boolean; children: React.ReactNode;
-}) {
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
   return (
-    <div className="space-y-2">
-      <label className="block text-sm font-medium" style={{ color: "rgba(249,251,249,0.65)" }}>
-        {label}
-        {required && <span style={{ color: "#3ec5c0" }} className="ml-1">*</span>}
-      </label>
-      {children}
-      <AnimatePresence>
-        {error && (
-          <motion.p
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="flex items-center gap-1.5 text-xs"
-            style={{ color: "#e87070" }}
-          >
-            <AlertCircle size={12} />{error}
-          </motion.p>
-        )}
-      </AnimatePresence>
-    </div>
+    <p id={id} role="alert" className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-red-700">
+      <AlertCircle size={15} aria-hidden />
+      {message}
+    </p>
   );
 }
 
-const inputBase =
-  "w-full rounded-xl px-4 py-3 text-sm transition-all duration-200 outline-none";
-const inputStyle = {
-  background: "rgba(249,251,249,0.03)",
-  border: "1px solid rgba(95,80,73,0.3)",
-  color: "#f9fbf9",
-};
-const inputFocusStyle = {
-  borderColor: "rgba(62,197,192,0.4)",
-  background: "rgba(249,251,249,0.05)",
-};
-
-function StyledInput({ className = "", ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
-  const [focused, setFocused] = useState(false);
-  return (
-    <input
-      {...props}
-      className={`${inputBase} ${className}`}
-      style={{ ...inputStyle, ...(focused ? inputFocusStyle : {}), color: "#f9fbf9" }}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-    />
-  );
-}
-
-export default function Contact() {
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+export default function ContactForm({ defaultService }: { defaultService?: ServiceValue }) {
+  const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [sentTo, setSentTo] = useState<{ name: string; email: string; site: string }>({ name: "", email: "", site: "" });
 
-  const { register, handleSubmit, formState: { errors }, reset } = useForm<ContactFormData>({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<ContactFormData>({
     resolver: zodResolver(contactFormSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      company: "",
+      website: "",
+      phone: "",
+      // "" shows the "Choose one" placeholder; zod rejects it with a friendly message
+      service: (defaultService ?? "") as ServiceValue,
+      budget: "",
+      projectDetails: "",
+      fax: "",
+    },
   });
 
   const onSubmit = async (data: ContactFormData) => {
@@ -98,217 +64,211 @@ export default function Contact() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      const json = await res.json();
-      if (!res.ok || !json.success) throw new Error(json.error || "Failed to send message");
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) throw new Error(json.error || "We couldn't send your request just now.");
+      setSentTo({ name: data.name.trim().split(/\s+/)[0], email: data.email.trim(), site: data.website?.trim() || "" });
       setStatus("success");
       reset();
     } catch (err) {
       setStatus("error");
-      setErrorMessage(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setErrorMessage(err instanceof Error ? err.message : "We couldn't send your request just now.");
     }
   };
 
-  const fieldProps = (name: keyof ContactFormData) => register(name);
+  if (status === "success") {
+    return (
+      <div role="status" className="flex flex-col items-start gap-4 py-6">
+        <span className="inline-flex h-14 w-14 items-center justify-center rounded-[14px] bg-green-100 text-green-700">
+          <CheckCircle2 size={28} aria-hidden />
+        </span>
+        <h2 className="text-[28px] font-extrabold tracking-[-0.02em] text-ink">Thanks, {sentTo.name}. Your request is in.</h2>
+        <p className="max-w-[520px] text-[17px] leading-relaxed text-muted">
+          We&apos;ll review {sentTo.site || "your business"} and email you at{" "}
+          <strong className="text-ink">{sentTo.email}</strong> within one business day to book your walkthrough. A confirmation is on its way to your inbox now.
+        </p>
+        <button
+          type="button"
+          onClick={() => setStatus("idle")}
+          className="mt-2 min-h-[48px] rounded-xl border border-slate-300 bg-white px-[22px] text-base font-semibold text-ink transition-colors hover:border-brand hover:bg-brand-50"
+        >
+          Send another request
+        </button>
+      </div>
+    );
+  }
+
+  const describedBy = (name: keyof ContactFormData) => (errors[name] ? `${name}-error` : undefined);
 
   return (
-    <section id="contact" className="section-padding relative" style={{ background: "#0d272c" }}>
-      <div className="container-custom">
-        <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-start">
-          {/* Left */}
-          <div className="lg:sticky lg:top-28">
-            <ScrollReveal>
-              <Badge variant="teal" className="mb-5">Get In Touch</Badge>
-            </ScrollReveal>
-            <ScrollReveal delay={0.1}>
-              <h2 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-6" style={{ color: "#f9fbf9" }}>
-                Let's Build
-                <br />
-                <span style={{
-                  background: "linear-gradient(135deg, #3ec5c0 0%, #f9fbf9 50%, #c9a97a 100%)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                  backgroundClip: "text",
-                }}>Something Together</span>
-              </h2>
-            </ScrollReveal>
-            <ScrollReveal delay={0.2}>
-              <p className="text-lg leading-relaxed mb-10" style={{ color: "rgba(249,251,249,0.45)" }}>
-                Tell us about your business and what you're trying to achieve. We'll respond within one business day.
-              </p>
-            </ScrollReveal>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate aria-label="Free audit request">
+      {/* Honeypot: hidden from people and screen readers, bots fill it in. */}
+      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label htmlFor="f-fax">Fax</label>
+        <input id="f-fax" type="text" tabIndex={-1} autoComplete="off" {...register("fax")} />
+      </div>
 
-            <div className="space-y-3">
-              {infoCards.map((item, i) => (
-                <ScrollReveal key={i} delay={0.3 + i * 0.08}>
-                  <div className="flex items-center gap-4 p-4 rounded-xl"
-                    style={{ border: "1px solid rgba(95,80,73,0.2)", background: "rgba(249,251,249,0.02)" }}>
-                    <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
-                      style={{ background: `${item.color}12`, border: `1px solid ${item.color}20` }}>
-                      <item.icon size={15} style={{ color: item.color }} />
-                    </div>
-                    <div>
-                      <div className="text-sm font-medium" style={{ color: "#f9fbf9" }}>{item.title}</div>
-                      <div className="text-xs" style={{ color: "rgba(249,251,249,0.38)" }}>{item.description}</div>
-                    </div>
-                  </div>
-                </ScrollReveal>
-              ))}
-            </div>
-
-            <ScrollReveal delay={0.6}>
-              <div className="mt-8 pt-8" style={{ borderTop: "1px solid rgba(95,80,73,0.15)" }}>
-                <p className="text-xs mb-1" style={{ color: "rgba(249,251,249,0.28)" }}>Prefer email?</p>
-                <a href={`mailto:${siteConfig.contactEmail}`} className="text-sm transition-colors"
-                  style={{ color: "#3ec5c0" }}
-                  onMouseEnter={e => (e.currentTarget.style.color = "#7dd4d0")}
-                  onMouseLeave={e => (e.currentTarget.style.color = "#3ec5c0")}
-                >
-                  {siteConfig.contactEmail}
-                </a>
-              </div>
-            </ScrollReveal>
-          </div>
-
-          {/* Right — form */}
-          <ScrollReveal delay={0.15} direction="right">
-            <div className="relative">
-              {/* Success */}
-              <AnimatePresence>
-                {status === "success" && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center rounded-2xl p-10"
-                    style={{ border: "1px solid rgba(62,197,192,0.2)", background: "#162e34" }}
-                  >
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{ type: "spring", stiffness: 300, delay: 0.1 }}
-                      className="w-16 h-16 rounded-full flex items-center justify-center mb-6"
-                      style={{ background: "rgba(62,197,192,0.1)", border: "1px solid rgba(62,197,192,0.25)" }}
-                    >
-                      <CheckCircle2 size={32} style={{ color: "#3ec5c0" }} />
-                    </motion.div>
-                    <h3 className="text-2xl font-bold mb-3" style={{ color: "#f9fbf9" }}>Message Sent</h3>
-                    <p className="text-sm leading-relaxed max-w-xs mb-8" style={{ color: "rgba(249,251,249,0.45)" }}>
-                      We've received your inquiry and sent a confirmation to your email. We'll be in touch within one business day.
-                    </p>
-                    <Button
-                      className="!bg-transparent !text-[#f9fbf9]/70 !border !border-[#5f5049]/40 hover:!text-[#f9fbf9] hover:!border-[#3ec5c0]/40"
-                      onClick={() => setStatus("idle")}
-                    >
-                      Send Another Message
-                    </Button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Form card */}
-              <div
-                className={`rounded-2xl p-7 md:p-8 transition-opacity duration-300 ${status === "success" ? "opacity-0 pointer-events-none" : "opacity-100"}`}
-                style={{ border: "1px solid rgba(95,80,73,0.22)", background: "#162e34" }}
-              >
-                <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <Field label="Full Name" error={errors.name?.message} required>
-                      <div className="relative">
-                        <User size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                          style={{ color: "rgba(95,80,73,0.6)" }} />
-                        <StyledInput {...fieldProps("name")} type="text" placeholder="Alex Johnson" autoComplete="name" className="pl-9" />
-                      </div>
-                    </Field>
-                    <Field label="Company" error={errors.company?.message} required>
-                      <div className="relative">
-                        <Building2 size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                          style={{ color: "rgba(95,80,73,0.6)" }} />
-                        <StyledInput {...fieldProps("company")} type="text" placeholder="Acme Corp" autoComplete="organization" className="pl-9" />
-                      </div>
-                    </Field>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <Field label="Email" error={errors.email?.message} required>
-                      <div className="relative">
-                        <Mail size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                          style={{ color: "rgba(95,80,73,0.6)" }} />
-                        <StyledInput {...fieldProps("email")} type="email" placeholder="alex@company.com" autoComplete="email" className="pl-9" />
-                      </div>
-                    </Field>
-                    <Field label="Phone" error={errors.phone?.message}>
-                      <div className="relative">
-                        <Phone size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                          style={{ color: "rgba(95,80,73,0.6)" }} />
-                        <StyledInput {...fieldProps("phone")} type="tel" placeholder="+1 555 000 0000" autoComplete="tel" className="pl-9" />
-                      </div>
-                    </Field>
-                  </div>
-
-                  <Field label="Service Needed" error={errors.service?.message} required>
-                    <div className="relative">
-                      <select
-                        {...fieldProps("service")}
-                        defaultValue=""
-                        className={`${inputBase} appearance-none pr-10 cursor-pointer`}
-                        style={inputStyle}
-                      >
-                        <option value="" disabled style={{ background: "#162e34" }}>Select a service...</option>
-                        {serviceOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value} style={{ background: "#162e34" }}>{opt.label}</option>
-                        ))}
-                      </select>
-                      <ChevronDown size={14} className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                        style={{ color: "rgba(95,80,73,0.6)" }} />
-                    </div>
-                  </Field>
-
-                  <Field label="Project Details" error={errors.projectDetails?.message} required>
-                    <div className="relative">
-                      <FileText size={14} className="absolute left-3.5 top-3.5 pointer-events-none"
-                        style={{ color: "rgba(95,80,73,0.6)" }} />
-                      <textarea
-                        {...fieldProps("projectDetails")}
-                        rows={5}
-                        placeholder="Tell us about your business, what you're trying to solve, and any relevant context..."
-                        className={`${inputBase} pl-9 resize-none leading-relaxed`}
-                        style={inputStyle}
-                      />
-                    </div>
-                  </Field>
-
-                  <AnimatePresence>
-                    {status === "error" && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        className="flex items-start gap-3 p-4 rounded-xl text-sm"
-                        style={{ background: "rgba(232,112,112,0.08)", border: "1px solid rgba(232,112,112,0.2)", color: "#e87070" }}
-                      >
-                        <AlertCircle size={15} className="flex-shrink-0 mt-0.5" />
-                        <span>{errorMessage}</span>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  <Button type="submit" size="lg" loading={status === "loading"} className="w-full group">
-                    {status === "loading" ? "Sending..." : "Send Message"}
-                    {status !== "loading" && (
-                      <Send size={15} className="group-hover:translate-x-0.5 transition-transform" />
-                    )}
-                  </Button>
-
-                  <p className="text-[11px] text-center leading-relaxed" style={{ color: "rgba(249,251,249,0.22)" }}>
-                    By submitting you agree to our{" "}
-                    <a href="/privacy" className="underline" style={{ color: "rgba(249,251,249,0.35)" }}>Privacy Policy</a>.
-                    We never share your information.
-                  </p>
-                </form>
-              </div>
-            </div>
-          </ScrollReveal>
+      <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="f-name" className={labelClass}>
+            Your name <span className="text-red-700">*</span>
+          </label>
+          <input
+            id="f-name"
+            className="field"
+            type="text"
+            autoComplete="name"
+            placeholder="Sara Ahmed"
+            aria-invalid={!!errors.name}
+            aria-describedby={describedBy("name")}
+            {...register("name")}
+          />
+          <FieldError id="name-error" message={errors.name?.message} />
+        </div>
+        <div>
+          <label htmlFor="f-email" className={labelClass}>
+            Work email <span className="text-red-700">*</span>
+          </label>
+          <input
+            id="f-email"
+            className="field"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="sara@company.com"
+            aria-invalid={!!errors.email}
+            aria-describedby={describedBy("email")}
+            {...register("email")}
+          />
+          <FieldError id="email-error" message={errors.email?.message} />
+        </div>
+        <div>
+          <label htmlFor="f-company" className={labelClass}>Company</label>
+          <input id="f-company" className="field" type="text" autoComplete="organization" placeholder="Company name" {...register("company")} />
+          <FieldError id="company-error" message={errors.company?.message} />
+        </div>
+        <div>
+          <label htmlFor="f-website" className={labelClass}>Website</label>
+          <input
+            id="f-website"
+            className="field"
+            type="text"
+            inputMode="url"
+            autoComplete="url"
+            placeholder="yourbusiness.com"
+            {...register("website")}
+          />
+          <FieldError id="website-error" message={errors.website?.message} />
+        </div>
+        <div>
+          <label htmlFor="f-service" className={labelClass}>
+            What do you need? <span className="text-red-700">*</span>
+          </label>
+          <select
+            id="f-service"
+            className="field"
+            aria-invalid={!!errors.service}
+            aria-describedby={describedBy("service")}
+            {...register("service")}
+          >
+            <option value="">
+              Choose one
+            </option>
+            {serviceValues.map((v) => (
+              <option key={v} value={v}>
+                {serviceLabels[v]}
+              </option>
+            ))}
+          </select>
+          <FieldError id="service-error" message={errors.service?.message} />
+        </div>
+        <div>
+          <label htmlFor="f-budget" className={labelClass}>Budget</label>
+          <select id="f-budget" className="field" {...register("budget")}>
+            <option value="">Prefer not to say</option>
+            {budgetValues.map((v) => (
+              <option key={v} value={v}>
+                {budgetLabels[v]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="f-phone" className={labelClass}>
+            Phone or WhatsApp <span className="font-normal text-muted">(optional, for a faster reply)</span>
+          </label>
+          <input
+            id="f-phone"
+            className="field"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="+971 50 123 4567"
+            aria-invalid={!!errors.phone}
+            aria-describedby={describedBy("phone")}
+            {...register("phone")}
+          />
+          <FieldError id="phone-error" message={errors.phone?.message} />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="f-details" className={labelClass}>What&apos;s not working today?</label>
+          <textarea
+            id="f-details"
+            className="field min-h-[140px] resize-y"
+            rows={5}
+            placeholder="For example: our site gets traffic but few bookings, or we can't keep up with WhatsApp enquiries."
+            aria-invalid={!!errors.projectDetails}
+            aria-describedby={describedBy("projectDetails")}
+            {...register("projectDetails")}
+          />
+          <FieldError id="projectDetails-error" message={errors.projectDetails?.message} />
         </div>
       </div>
-    </section>
+
+      {status === "error" && (
+        <div role="alert" className="mt-6 flex gap-3 rounded-xl bg-red-50 px-4 py-3.5 text-[15px] text-red-800">
+          <AlertCircle size={18} className="mt-0.5 flex-none" aria-hidden />
+          <p>
+            <strong>{errorMessage}</strong> Please try again, or email us at{" "}
+            <a href={`mailto:${siteConfig.contactEmail}`} className="font-semibold underline">
+              {siteConfig.contactEmail}
+            </a>
+            {siteConfig.whatsappLink && (
+              <>
+                {" "}or{" "}
+                <a href={siteConfig.whatsappLink} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+                  message us on WhatsApp
+                </a>
+              </>
+            )}
+            .
+          </p>
+        </div>
+      )}
+
+      <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <button
+          type="submit"
+          disabled={status === "loading"}
+          className="group inline-flex min-h-[52px] items-center gap-2.5 rounded-xl bg-cta px-7 text-base font-bold text-[#111827] transition-colors hover:bg-cta-hover disabled:cursor-wait disabled:opacity-80"
+        >
+          {status === "loading" ? (
+            <>
+              <Loader2 size={18} className="animate-spin" aria-hidden /> Sending…
+            </>
+          ) : (
+            <>
+              Request my free audit
+              <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </>
+          )}
+        </button>
+        <p className="text-sm text-muted">
+          No obligation. We never share your details.{" "}
+          <a href="/privacy" className="underline hover:text-ink">
+            Privacy policy
+          </a>
+        </p>
+      </div>
+    </form>
   );
 }

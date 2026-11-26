@@ -2,41 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-
 /*
-  Palette (Huemint brand-intersection):
-  #f9fbf9 — cream white   (page background)
-  #0d272c — deep teal     (headings, dark sections, footer)
-  #322d2e — espresso      (body text)
-  #5f5049 — mocha taupe   (muted text, borders)
-
-  Derived accents:
-  #3ec5c0 — vibrant teal  (interactive, highlights)
-  #c9a97a — warm gold     (secondary accent)
+  ZophoAI design system
+  #2563EB  brand blue      (links, accents, icons)
+  #1D4ED8  deep blue       (text on light blue)
+  #EA580C  orange          (primary buttons, with #111827 text for contrast)
+  #0F172A  ink / navy      (headings, dark sections)
+  #475569  muted           (body copy)
+  #E2E8F0  line            (borders)
+  #F8FAFC  surface         (alternate sections)
 */
-
-:root {
-  --color-bg:      #f9fbf9;
-  --color-bg-alt:  #f0f4f3;
-  --color-card:    #ffffff;
-  --color-dark:    #0d272c;
-  --color-text:    #322d2e;
-  --color-muted:   #5f5049;
-  --color-subtle:  #9a8078;
-  --color-teal:    #3ec5c0;
-  --color-gold:    #c9a97a;
-  --color-border:  rgba(95, 80, 73, 0.14);
-  --color-border-strong: rgba(95, 80, 73, 0.22);
-
-  --font-inter: 'Inter', system-ui, sans-serif;
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
 
 html {
   scroll-behavior: smooth;
@@ -45,32 +20,66 @@ html {
 }
 
 body {
-  background-color: #f9fbf9;
-  color: #322d2e;
-  font-family: var(--font-inter);
+  background-color: #ffffff;
+  color: #0f172a;
+  font-family: var(--font-sans), system-ui, sans-serif;
   overflow-x: hidden;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #f0f4f3; }
-::-webkit-scrollbar-thumb { background: #c9a97a; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #5f5049; }
-
-/* Selection */
 ::selection {
-  background: rgba(62, 197, 192, 0.18);
-  color: #0d272c;
+  background: #dbeafe;
+  color: #0f172a;
 }
 
-/* Gradient text — for light backgrounds: deep teal → vibrant teal → gold */
-.gradient-text {
-  background: linear-gradient(135deg, #0d272c 0%, #3ec5c0 55%, #c9a97a 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
 
+/* Section anchors land below the sticky header */
+[id] {
+  scroll-margin-top: 96px;
+}
+
+.field {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  font: inherit;
+  font-size: 16px;
+  color: #0f172a;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.field:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+.field::placeholder {
+  color: #94a3b8;
+}
+.field[aria-invalid="true"] {
+  border-color: #dc2626;
+}
+select.field {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
+}
+
+/* Legacy helpers used by older components */
+.container-custom {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.section-padding { padding: 120px 0; }
 .gradient-text-teal {
   background: linear-gradient(135deg, #2aa8a3 0%, #3ec5c0 100%);
   -webkit-background-clip: text;
@@ -78,80 +87,10 @@ body {
   background-clip: text;
 }
 
-/* Section spacing */
-.section-padding { padding: 120px 0; }
-@media (max-width: 768px) { .section-padding { padding: 80px 0; } }
-
-/* Container */
-.container-custom {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 24px;
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
-@media (min-width: 640px)  { .container-custom { padding: 0 32px; } }
-@media (min-width: 1024px) { .container-custom { padding: 0 48px; } }
-
-input:focus, textarea:focus, select:focus { outline: none; }
-
-/* Marquee */
-.marquee-container { overflow: hidden; position: relative; }
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 35s linear infinite;
-}
-.marquee-track:hover { animation-play-state: paused; }
-@keyframes marquee {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-/* Gradient text animation */
-@keyframes gradient-shift {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-.gradient-animate { background-size: 200% 200%; animation: gradient-shift 5s ease infinite; }
-
-/* Grid overlay — dark lines on light bg */
-.grid-overlay {
-  background-image:
-    linear-gradient(rgba(13, 39, 44, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(13, 39, 44, 0.04) 1px, transparent 1px);
-  background-size: 80px 80px;
-}
-
-/* Card shadow — light mode */
-.shadow-card {
-  box-shadow:
-    0 1px 3px rgba(13, 39, 44, 0.06),
-    0 4px 16px rgba(13, 39, 44, 0.05);
-}
-
-.shadow-card-hover {
-  box-shadow:
-    0 4px 12px rgba(13, 39, 44, 0.08),
-    0 16px 40px rgba(13, 39, 44, 0.07);
-}
-
-/* Glow for teal elements */
-.glow-teal {
-  box-shadow: 0 0 40px rgba(62, 197, 192, 0.2);
-}
-
-/* Shimmer */
-.shimmer { position: relative; overflow: hidden; }
-.shimmer::before {
-  content: '';
-  position: absolute;
-  top: 0; left: -100%;
-  width: 100%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(62,197,192,0.06), transparent);
-  animation: shimmer 3s infinite;
-}
-@keyframes shimmer { 100% { left: 100%; } }
-
-/* Hide scrollbar */
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

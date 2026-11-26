@@ -1,22 +1,24 @@
 import Link from "next/link";
+import SiteShell from "@/components/site/SiteShell";
 import { siteConfig } from "@/lib/config";
 
 export const metadata = {
-  title: `Terms of Service — ${siteConfig.name}`,
+  title: "Terms of Service",
 };
 
-const EFFECTIVE_DATE = "June 17, 2025";
+const EFFECTIVE_DATE = "June 17, 2026";
 
 export default function TermsOfService() {
   return (
-    <div style={{ background: "#0d272c", minHeight: "100vh", color: "#f9fbf9" }}>
-      <div style={{ maxWidth: 760, margin: "0 auto", padding: "80px 24px 120px" }}>
+    <SiteShell>
+    <div style={{ background: "#0F172A", minHeight: "100vh", color: "#f9fbf9" }}>
+      <div style={{ maxWidth: 760, margin: "0 auto", padding: "152px 24px 120px" }}>
 
         <Link href="/" style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, color: "rgba(249,251,249,0.5)", textDecoration: "none", marginBottom: 48 }}>
           ← Back to home
         </Link>
 
-        <p style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "#3ec5c0", marginBottom: 12 }}>Legal</p>
+        <p style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: "#60A5FA", marginBottom: 12 }}>Legal</p>
         <h1 style={{ fontSize: 40, fontWeight: 800, letterSpacing: "-0.03em", margin: "0 0 8px" }}>Terms of Service</h1>
         <p style={{ fontSize: 14, color: "rgba(249,251,249,0.4)", marginBottom: 64 }}>Effective date: {EFFECTIVE_DATE}</p>
 
@@ -54,7 +56,7 @@ export default function TermsOfService() {
           </Section>
 
           <Section title="5. Contact Form and Communications">
-            <p>When you submit a contact form on our website, you consent to receive communications from us related to your inquiry. We will not use your contact information to send unsolicited commercial messages in violation of Canada's Anti-Spam Legislation (CASL) or the US CAN-SPAM Act. You may opt out of future communications at any time by contacting us at <a href={`mailto:${siteConfig.contactEmail}`} style={{ color: "#3ec5c0" }}>{siteConfig.contactEmail}</a>.</p>
+            <p>When you submit a contact form on our website, you consent to receive communications from us related to your inquiry. We will not use your contact information to send unsolicited commercial messages in violation of Canada's Anti-Spam Legislation (CASL) or the US CAN-SPAM Act. You may opt out of future communications at any time by contacting us at <a href={`mailto:${siteConfig.contactEmail}`} style={{ color: "#60A5FA" }}>{siteConfig.contactEmail}</a>.</p>
           </Section>
 
           <Section title="6. Disclaimer of Warranties">
@@ -81,7 +83,7 @@ export default function TermsOfService() {
           </Section>
 
           <Section title="11. Dispute Resolution">
-            <p>Before initiating any formal legal proceeding, you agree to first contact us at <a href={`mailto:${siteConfig.contactEmail}`} style={{ color: "#3ec5c0" }}>{siteConfig.contactEmail}</a> to attempt to resolve the dispute informally. We will make reasonable efforts to resolve any dispute within <strong style={{ color: "#f9fbf9" }}>30 days</strong> of receiving notice.</p>
+            <p>Before initiating any formal legal proceeding, you agree to first contact us at <a href={`mailto:${siteConfig.contactEmail}`} style={{ color: "#60A5FA" }}>{siteConfig.contactEmail}</a> to attempt to resolve the dispute informally. We will make reasonable efforts to resolve any dispute within <strong style={{ color: "#f9fbf9" }}>30 days</strong> of receiving notice.</p>
           </Section>
 
           <Section title="12. Changes to These Terms">
@@ -101,7 +103,7 @@ export default function TermsOfService() {
             <div style={{ marginTop: 16, padding: "20px 24px", background: "rgba(249,251,249,0.04)", border: "1px solid rgba(249,251,249,0.08)", borderRadius: 10 }}>
               <p style={{ margin: 0, fontWeight: 600, color: "#f9fbf9" }}>{siteConfig.name}</p>
               <p style={{ margin: "4px 0 0", color: "rgba(249,251,249,0.5)", fontSize: 14 }}>
-                <a href={`mailto:${siteConfig.contactEmail}`} style={{ color: "#3ec5c0" }}>{siteConfig.contactEmail}</a>
+                <a href={`mailto:${siteConfig.contactEmail}`} style={{ color: "#60A5FA" }}>{siteConfig.contactEmail}</a>
               </p>
             </div>
           </Section>
@@ -109,12 +111,13 @@ export default function TermsOfService() {
         </div>
 
         <div style={{ marginTop: 64, paddingTop: 32, borderTop: "1px solid rgba(249,251,249,0.08)", display: "flex", gap: 24, flexWrap: "wrap" }}>
-          <Link href="/privacy" style={{ fontSize: 14, color: "#3ec5c0", textDecoration: "none" }}>Privacy Policy →</Link>
+          <Link href="/privacy" style={{ fontSize: 14, color: "#60A5FA", textDecoration: "none" }}>Privacy Policy →</Link>
           <Link href="/" style={{ fontSize: 14, color: "rgba(249,251,249,0.4)", textDecoration: "none" }}>← Back to home</Link>
         </div>
 
       </div>
     </div>
+    </SiteShell>
   );
 }
 

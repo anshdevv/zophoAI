@@ -1,0 +1,21 @@
+# dependencies & build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.vercel
+
+# env / secrets
+.env*
+!.env.example
+meta.py
+
+# local-only folders (not part of the website)
+email_auto/
+leadpilot/
+website/
+website-backup-*/
+
+# misc
+.DS_Store
+npm-debug.log*

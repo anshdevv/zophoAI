@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/lib/config";
 
-const inter = Inter({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-sans",
   display: "swap",
 });
 
@@ -13,80 +14,102 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#080808",
+  themeColor: "#FFFFFF",
 };
 
 const title = `${siteConfig.name} — ${siteConfig.tagline}`;
 const description =
-  "We build AI-powered customer experiences, voice agents, websites, and automations that help businesses capture more revenue with less manual work.";
+  "AI and software studio for growing companies in the UAE, UK and beyond. Website revamps, apps, AI agents for WhatsApp, automation and AI product photoshoots. Start with a free website audit.";
+
+const sameAs = Object.values(siteConfig.socials).filter(Boolean);
 
 export const metadata: Metadata = {
-  title,
+  title: {
+    default: title,
+    template: `%s — ${siteConfig.name}`,
+  },
   description,
   keywords: [
-    "AI agency",
-    "voice agents",
+    "ZophoAI",
+    "Zopho AI",
+    "AI agency UAE",
+    "AI agency UK",
+    "website revamp",
+    "WhatsApp AI agent",
+    "AI chatbot Arabic",
     "business automation",
     "AI product photography",
-    "website development",
-    "AI integrations",
-    "lead capture",
-    "business growth",
+    "web and mobile app development",
+    "free website audit",
   ],
-  authors: [{ name: siteConfig.name }],
+  authors: [{ name: siteConfig.name, url: siteConfig.url }],
   creator: siteConfig.name,
+  publisher: siteConfig.name,
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "en_GB",
     url: siteConfig.url,
     title,
     description,
     siteName: siteConfig.name,
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: title,
-      },
-    ],
+    images: [{ url: siteConfig.logoUrl || "/logo.png", width: 512, height: 512, alt: siteConfig.name }],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title,
-    description: "AI-powered customer experiences, voice agents, websites, and automations.",
-    images: ["/og-image.jpg"],
+    description,
+    images: [siteConfig.logoUrl || "/logo.png"],
   },
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
   metadataBase: new URL(siteConfig.url),
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfessionalService",
+      "@id": `${siteConfig.url}/#organization`,
+      name: siteConfig.name,
+      url: siteConfig.url,
+      logo: `${siteConfig.url}${siteConfig.logoUrl || "/logo.png"}`,
+      description,
+      email: siteConfig.contactEmail,
+      ...(siteConfig.whatsappDisplay ? { telephone: siteConfig.whatsappDisplay } : {}),
+      founder: { "@type": "Person", name: siteConfig.founderName },
+      areaServed: ["United Arab Emirates", "United Kingdom"],
+      ...(sameAs.length ? { sameAs } : {}),
+      knowsAbout: [
+        "Website development",
+        "Mobile app development",
+        "AI agents",
+        "Business process automation",
+        "Data dashboards",
+        "AI product photography",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteConfig.url}/#website`,
+      url: siteConfig.url,
+      name: siteConfig.name,
+      publisher: { "@id": `${siteConfig.url}/#organization` },
+    },
+  ],
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={jakarta.variable}>
       <head>
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/manifest.json" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
-      <body className="bg-[#080808] text-white antialiased overflow-x-hidden">
-        {children}
-      </body>
+      <body className="bg-white text-ink antialiased">{children}</body>
     </html>
   );
 }

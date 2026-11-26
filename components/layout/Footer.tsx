@@ -1,123 +1,86 @@
-"use client";
-
-import Image from "next/image";
-import { Twitter, Linkedin, Instagram } from "lucide-react";
-import { siteConfig, splitBrandName } from "@/lib/config";
-
-const footerLinks = {
-  Services: [
-    { label: "AI Product Photography", href: "#services" },
-    { label: "AI Voice Agents", href: "#services" },
-    { label: "Website Development", href: "#services" },
-    { label: "Business Automation", href: "#services" },
-  ],
-  Company: [
-    { label: "About Us", href: "#about" },
-    { label: "Case Studies", href: "#case-studies" },
-    { label: "Process", href: "#process" },
-    { label: "Contact", href: "#contact" },
-  ],
-  Legal: [
-    { label: "Privacy Policy", href: "/privacy" },
-    { label: "Terms of Service", href: "/terms" },
-  ],
-};
+import Link from "next/link";
+import { Linkedin, Instagram, Twitter } from "lucide-react";
+import { siteConfig } from "@/lib/config";
+import { services } from "@/lib/content";
+import { Container } from "@/components/site/ui";
+import Wordmark from "@/components/site/Wordmark";
 
 const socials = [
-  { label: "Twitter", icon: Twitter, href: "https://twitter.com" },
-  { label: "LinkedIn", icon: Linkedin, href: "https://linkedin.com" },
-  { label: "Instagram", icon: Instagram, href: "https://instagram.com" },
-];
+  { label: "LinkedIn", href: siteConfig.socials.linkedin, icon: Linkedin },
+  { label: "Instagram", href: siteConfig.socials.instagram, icon: Instagram },
+  { label: "X", href: siteConfig.socials.x, icon: Twitter },
+].filter((s) => s.href);
 
-const [brandMain, brandAccent] = splitBrandName(siteConfig.name);
+const linkClass = "text-slate-300 transition-colors hover:text-white";
 
 export default function Footer() {
-  const scrollTo = (href: string) => {
-    if (href.startsWith("#")) {
-      const el = document.getElementById(href.replace("#", ""));
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
   return (
-    <footer className="relative border-t border-[#5f5049]/20 bg-[#0a1f24]">
-      <div className="container-custom py-16 md:py-20">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-10 mb-16">
-          {/* Brand */}
-          <div className="col-span-2">
-            {siteConfig.logoUrl ? (
-              <Image
-                src={siteConfig.logoUrl}
-                alt={siteConfig.name}
-                width={140}
-                height={36}
-                className="h-9 w-auto object-contain mb-4 brightness-0 invert"
-              />
-            ) : (
-              <div className="text-2xl font-bold tracking-tight text-[#f9fbf9] mb-4">
-                {brandMain}
-                {brandAccent && <span className="gradient-text-teal">{brandAccent}</span>}
+    <footer className="bg-navy">
+      <Container className="pb-8 pt-[72px]">
+        <div className="flex flex-wrap justify-between gap-12">
+          <div className="max-w-[360px] flex-[1_1_280px]">
+            <Link href="/" aria-label="Home">
+              <Wordmark dark />
+            </Link>
+            <p className="mt-4 text-[15px] leading-[1.7] text-slate-400">
+              An AI and software studio. We design, build and run websites, apps and AI systems for growing companies in the UAE, UK and beyond.
+            </p>
+            {socials.length > 0 && (
+              <div className="mt-6 flex gap-3">
+                {socials.map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-navy-line text-slate-300 transition-colors hover:border-brand-400 hover:text-white"
+                  >
+                    <s.icon size={17} />
+                  </a>
+                ))}
               </div>
             )}
-            <p className="text-sm text-[#f9fbf9]/40 leading-relaxed max-w-[260px]">
-              AI systems that help businesses capture more revenue with less manual work.
-            </p>
-            <div className="flex items-center gap-3 mt-6">
-              {socials.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-lg bg-[#f9fbf9]/5 border border-[#5f5049]/30 flex items-center justify-center text-[#f9fbf9]/40 hover:text-[#3ec5c0] hover:bg-[#3ec5c0]/10 hover:border-[#3ec5c0]/30 transition-all duration-200"
-                  aria-label={s.label}
-                >
-                  <s.icon size={15} />
-                </a>
-              ))}
-            </div>
           </div>
 
-          {/* Links */}
-          {Object.entries(footerLinks).map(([category, links]) => (
-            <div key={category}>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#5f5049] mb-4">
-                {category}
-              </p>
-              <ul className="space-y-3">
-                {links.map((link) => (
-                  <li key={link.label}>
-                    {link.href.startsWith("#") ? (
-                      <button
-                        onClick={() => scrollTo(link.href)}
-                        className="text-sm text-[#f9fbf9]/45 hover:text-[#f9fbf9] transition-colors duration-200"
-                      >
-                        {link.label}
-                      </button>
-                    ) : (
-                      <a
-                        href={link.href}
-                        className="text-sm text-[#f9fbf9]/45 hover:text-[#f9fbf9] transition-colors duration-200"
-                      >
-                        {link.label}
-                      </a>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <div className="flex flex-[0_1_200px] flex-col gap-3 text-[15px]">
+            <p className="mb-1 text-[13px] font-bold tracking-[0.08em] text-white">SERVICES</p>
+            {services.map((s) => (
+              <Link key={s.slug} href={`/services#${s.slug}`} className={linkClass}>
+                {s.title.replace(" and platform revamps", " revamps").replace(" and chatbots", "")}
+              </Link>
+            ))}
+          </div>
+
+          <div className="flex flex-[0_1_140px] flex-col gap-3 text-[15px]">
+            <p className="mb-1 text-[13px] font-bold tracking-[0.08em] text-white">COMPANY</p>
+            <Link href="/about" className={linkClass}>About</Link>
+            <Link href="/contact" className={linkClass}>Contact</Link>
+            <Link href="/privacy" className={linkClass}>Privacy policy</Link>
+            <Link href="/terms" className={linkClass}>Terms</Link>
+          </div>
+
+          <div className="flex flex-[0_1_240px] flex-col gap-3 text-[15px] text-slate-300">
+            <p className="mb-1 text-[13px] font-bold tracking-[0.08em] text-white">CONTACT</p>
+            <a href={`mailto:${siteConfig.contactEmail}`} className={linkClass}>
+              {siteConfig.contactEmail}
+            </a>
+            {siteConfig.whatsappLink && (
+              <a href={siteConfig.whatsappLink} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                WhatsApp {siteConfig.whatsappDisplay}
+              </a>
+            )}
+            <span className="text-slate-400">Based in {siteConfig.location}. Working UAE and UK hours.</span>
+          </div>
         </div>
 
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-8 border-t border-[#5f5049]/15">
-          <p className="text-xs text-[#f9fbf9]/25">
+        <div className="mt-14 flex flex-wrap justify-between gap-4 border-t border-navy-line pt-6 text-[13px] text-slate-400">
+          <span>
             © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
-          </p>
-          <div className="text-xs text-[#f9fbf9]/20">
-            Built with Next.js & Framer Motion
-          </div>
+          </span>
+          <span>Serving the UAE, UK and beyond</span>
         </div>
-      </div>
+      </Container>
     </footer>
   );
 }

@@ -1,4 +1,47 @@
-import { ContactFormData, serviceLabels } from "./validations";
+import { budgetLabels, serviceLabels, type BudgetValue, type ContactFormData, type ServiceValue } from "./validations";
+
+/** Everything a visitor types is escaped before it goes into an email. */
+function esc(value: string | undefined | null): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function siteHref(site: string): string {
+  const s = site.trim();
+  if (!s) return "";
+  return /^https?:\/\//i.test(s) ? s : `https://${s}`;
+}
+
+/*
+ * Gmail-safe markup: tables, bgcolor attributes, inline styles, no CSS shorthands
+ * that Gmail strips. Colours match the website.
+ */
+const FONT = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;";
+
+function shell(title: string, inner: string, footer: string): string {
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title></head>
+<body style="margin:0;padding:0;background-color:#F1F5F9;" bgcolor="#F1F5F9">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F1F5F9" style="background-color:#F1F5F9;">
+<tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+${inner}
+<tr><td style="padding:24px 8px 0;${FONT}font-size:12px;line-height:1.6;color:#64748B;text-align:center;">${footer}</td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
+}
+
+function row(label: string, valueHtml: string): string {
+  return `<tr><td style="padding:0 0 18px;">
+<p style="margin:0 0 6px;${FONT}font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#64748B;">${label}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#F8FAFC" style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:12px 14px;${FONT}font-size:15px;line-height:1.6;color:#0F172A;">${valueHtml}</td></tr></table>
+</td></tr>`;
+}
 
 interface LeadEmailData extends ContactFormData {
   submittedAt: string;
@@ -6,158 +49,88 @@ interface LeadEmailData extends ContactFormData {
 }
 
 export function generateLeadEmailHtml(data: LeadEmailData): string {
-  const serviceName = serviceLabels[data.service] ?? data.service;
+  const service = serviceLabels[data.service as ServiceValue] ?? data.service;
+  const budget = data.budget ? budgetLabels[data.budget as BudgetValue] ?? data.budget : "Not given";
+  const who = data.company?.trim() || data.name;
+  const phoneDigits = (data.phone ?? "").replace(/\D/g, "");
+  const site = data.website?.trim() ?? "";
 
-  return `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>New Lead — ${data.company}</title>
-  <style>
-    body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #080808; color: #f5f5f5; }
-    .container { max-width: 600px; margin: 0 auto; padding: 40px 24px; }
-    .header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: 12px 12px 0 0; padding: 32px; border: 1px solid rgba(255,255,255,0.08); border-bottom: none; }
-    .badge { display: inline-block; background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.3); color: #a78bfa; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 12px; border-radius: 100px; margin-bottom: 16px; }
-    .title { font-size: 24px; font-weight: 700; color: #ffffff; margin: 0 0 4px; }
-    .subtitle { font-size: 14px; color: rgba(255,255,255,0.5); margin: 0; }
-    .body { background: #0f0f0f; border: 1px solid rgba(255,255,255,0.08); border-top: none; border-radius: 0 0 12px 12px; padding: 32px; }
-    .field { margin-bottom: 24px; }
-    .field-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 6px; }
-    .field-value { font-size: 15px; color: #f5f5f5; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 12px 14px; }
-    .field-value a { color: #a78bfa; text-decoration: none; }
-    .divider { height: 1px; background: rgba(255,255,255,0.08); margin: 24px 0; }
-    .project-details { white-space: pre-wrap; line-height: 1.6; }
-    .footer { margin-top: 32px; text-align: center; font-size: 12px; color: rgba(255,255,255,0.3); }
-    .service-badge { display: inline-block; background: rgba(96,165,250,0.1); border: 1px solid rgba(96,165,250,0.2); color: #60a5fa; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 6px; }
-    .cta-btn { display: inline-block; background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #fff; font-weight: 600; font-size: 14px; padding: 12px 28px; border-radius: 8px; text-decoration: none; margin-top: 8px; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <div class="badge">New Lead</div>
-      <h1 class="title">New inquiry from ${data.company}</h1>
-      <p class="subtitle">Received ${data.submittedAt}</p>
-    </div>
-    <div class="body">
-      <div class="field">
-        <div class="field-label">Contact Name</div>
-        <div class="field-value">${data.name}</div>
-      </div>
-      <div class="field">
-        <div class="field-label">Company</div>
-        <div class="field-value">${data.company}</div>
-      </div>
-      <div class="field">
-        <div class="field-label">Email</div>
-        <div class="field-value"><a href="mailto:${data.email}">${data.email}</a></div>
-      </div>
-      ${data.phone ? `
-      <div class="field">
-        <div class="field-label">Phone</div>
-        <div class="field-value"><a href="tel:${data.phone}">${data.phone}</a></div>
-      </div>` : ""}
-      <div class="field">
-        <div class="field-label">Service Interested In</div>
-        <div class="field-value"><span class="service-badge">${serviceName}</span></div>
-      </div>
-      <div class="divider"></div>
-      <div class="field">
-        <div class="field-label">Project Details</div>
-        <div class="field-value project-details">${data.projectDetails}</div>
-      </div>
-      <div style="text-align: center; padding-top: 16px;">
-        <a href="mailto:${data.email}?subject=Re: Your inquiry at ${data.companyName}" class="cta-btn">Reply to ${data.name}</a>
-      </div>
-    </div>
-    <div class="footer">
-      <p>${data.companyName} — Lead Notification</p>
-    </div>
-  </div>
-</body>
-</html>`;
+  const rows = [
+    row("Name", esc(data.name)),
+    row("Email", `<a href="mailto:${esc(data.email)}" style="color:#1D4ED8;text-decoration:none;">${esc(data.email)}</a>`),
+    data.company ? row("Company", esc(data.company)) : "",
+    site ? row("Website", `<a href="${esc(siteHref(site))}" style="color:#1D4ED8;text-decoration:none;">${esc(site)}</a>`) : "",
+    data.phone
+      ? row("Phone / WhatsApp", `${esc(data.phone)} &nbsp;·&nbsp; <a href="https://wa.me/${phoneDigits}" style="color:#1D4ED8;text-decoration:none;">Open WhatsApp</a>`)
+      : "",
+    row("Needs", `<b>${esc(service)}</b>`),
+    row("Budget", esc(budget)),
+    data.projectDetails ? row("What's not working", esc(data.projectDetails).replace(/\n/g, "<br>")) : "",
+  ].join("");
+
+  const inner = `
+<tr><td bgcolor="#2563EB" style="background-color:#2563EB;border-radius:14px 14px 0 0;padding:28px 32px;">
+<p style="margin:0 0 6px;${FONT}font-size:12px;font-weight:700;letter-spacing:0.08em;color:#FFFFFF;"><font color="#FFFFFF">NEW AUDIT REQUEST</font></p>
+<p style="margin:0;${FONT}font-size:24px;font-weight:800;line-height:1.25;color:#FFFFFF;"><font color="#FFFFFF">${esc(who)} wants a free audit</font></p>
+<p style="margin:8px 0 0;${FONT}font-size:14px;color:#FFFFFF;"><font color="#FFFFFF">${esc(data.submittedAt)}</font></p>
+</td></tr>
+<tr><td bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #E2E8F0;border-top:0;border-radius:0 0 14px 14px;padding:28px 32px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}
+<tr><td style="padding:6px 0 20px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#EA580C" style="background-color:#EA580C;border-radius:10px;">
+<a href="mailto:${esc(data.email)}?subject=${encodeURIComponent(`Your free audit from ${data.companyName}`)}" style="display:inline-block;padding:13px 24px;${FONT}font-size:15px;font-weight:700;color:#111827;text-decoration:none;"><font color="#111827">Reply to ${esc(data.name.split(" ")[0])}</font></a>
+</td></tr></table>
+</td></tr>
+</table>
+</td></tr>`;
+
+  return shell(`New audit request — ${who}`, inner, `${esc(data.companyName)} · website lead notification`);
 }
 
 export function generateConfirmationEmailHtml(data: {
   name: string;
-  company: string;
+  website?: string;
   service: string;
   companyName: string;
   contactEmail: string;
+  whatsappLink?: string;
 }): string {
-  const serviceName = serviceLabels[data.service as ContactFormData["service"]] ?? data.service;
+  const first = data.name.trim().split(/\s+/)[0] || "there";
+  const service = serviceLabels[data.service as ServiceValue] ?? data.service;
+  const target = data.website?.trim() ? esc(data.website.trim()) : "your business";
 
-  return `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>We received your message — ${data.companyName}</title>
-  <style>
-    body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #080808; color: #f5f5f5; }
-    .container { max-width: 600px; margin: 0 auto; padding: 40px 24px; }
-    .header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: 12px 12px 0 0; padding: 40px 32px; text-align: center; border: 1px solid rgba(255,255,255,0.08); border-bottom: none; }
-    .logo { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: #fff; margin-bottom: 24px; }
-    .logo span { color: #a78bfa; }
-    .icon { font-size: 48px; margin-bottom: 16px; }
-    .title { font-size: 26px; font-weight: 700; color: #ffffff; margin: 0 0 8px; }
-    .subtitle { font-size: 15px; color: rgba(255,255,255,0.6); margin: 0; line-height: 1.5; }
-    .body { background: #0f0f0f; border: 1px solid rgba(255,255,255,0.08); border-top: none; border-radius: 0 0 12px 12px; padding: 40px 32px; }
-    .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 20px; margin-bottom: 24px; }
-    .card-title { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 8px; }
-    .card-value { font-size: 15px; color: #f5f5f5; }
-    .highlight { color: #a78bfa; font-weight: 600; }
-    .divider { height: 1px; background: rgba(255,255,255,0.08); margin: 28px 0; }
-    .steps { list-style: none; padding: 0; margin: 0; }
-    .steps li { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; font-size: 14px; color: rgba(255,255,255,0.7); line-height: 1.5; }
-    .step-num { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: rgba(139,92,246,0.15); border: 1px solid rgba(139,92,246,0.3); color: #a78bfa; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-    .cta { text-align: center; padding-top: 8px; }
-    .cta p { font-size: 14px; color: rgba(255,255,255,0.5); margin-bottom: 16px; }
-    .footer { margin-top: 32px; text-align: center; font-size: 12px; color: rgba(255,255,255,0.3); line-height: 1.6; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <div class="logo">${data.companyName}</div>
-      <div class="icon">✓</div>
-      <h1 class="title">Message received, ${data.name}.</h1>
-      <p class="subtitle">We'll review your inquiry and be in touch within one business day.</p>
-    </div>
-    <div class="body">
-      <div class="card">
-        <div class="card-title">Your inquiry</div>
-        <div class="card-value"><span class="highlight">${data.company}</span> — ${serviceName}</div>
-      </div>
-      <div class="divider"></div>
-      <p style="font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 16px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">What happens next</p>
-      <ul class="steps">
-        <li>
-          <span class="step-num">1</span>
-          <span>Our team reviews your project details and researches your business context.</span>
-        </li>
-        <li>
-          <span class="step-num">2</span>
-          <span>We reach out to schedule a strategy call at a time that works for you.</span>
-        </li>
-        <li>
-          <span class="step-num">3</span>
-          <span>On the call we'll outline a tailored AI solution and answer all your questions.</span>
-        </li>
-      </ul>
-      <div class="divider"></div>
-      <div class="cta">
-        <p>In a hurry? Reach us directly at <a href="mailto:${data.contactEmail}" style="color: #a78bfa;">${data.contactEmail}</a></p>
-      </div>
-    </div>
-    <div class="footer">
-      <p>© ${new Date().getFullYear()} ${data.companyName}. All rights reserved.</p>
-      <p style="margin-top: 4px;">You received this because you submitted a contact form on our website.</p>
-    </div>
-  </div>
-</body>
-</html>`;
+  const step = (n: number, title: string, text: string) => `
+<tr><td style="padding:0 0 16px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td width="36" valign="top"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28" height="28" align="center" bgcolor="#EFF6FF" style="background-color:#EFF6FF;border-radius:7px;${FONT}font-size:13px;font-weight:800;color:#2563EB;">${n}</td></tr></table></td>
+<td valign="top" style="${FONT}"><p style="margin:2px 0 2px;font-size:15px;font-weight:700;color:#0F172A;">${title}</p><p style="margin:0;font-size:14px;line-height:1.6;color:#475569;">${text}</p></td>
+</tr></table>
+</td></tr>`;
+
+  const whatsapp = data.whatsappLink
+    ? ` or <a href="${esc(data.whatsappLink)}" style="color:#1D4ED8;text-decoration:none;">message us on WhatsApp</a>`
+    : "";
+
+  const inner = `
+<tr><td bgcolor="#0F172A" style="background-color:#0F172A;border-radius:14px 14px 0 0;padding:32px;">
+<p style="margin:0 0 18px;${FONT}font-size:20px;font-weight:800;color:#FFFFFF;"><font color="#FFFFFF">${esc(data.companyName)}</font></p>
+<p style="margin:0;${FONT}font-size:26px;font-weight:800;line-height:1.25;color:#FFFFFF;"><font color="#FFFFFF">Thanks, ${esc(first)}. Your audit request is in.</font></p>
+<p style="margin:10px 0 0;${FONT}font-size:15px;line-height:1.6;color:#CBD5E1;"><font color="#CBD5E1">We'll review ${target} and get back to you within one business day.</font></p>
+</td></tr>
+<tr><td bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #E2E8F0;border-top:0;border-radius:0 0 14px 14px;padding:28px 32px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td style="padding:0 0 22px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#EFF6FF" style="background-color:#EFF6FF;border-radius:10px;padding:14px 16px;${FONT}font-size:14px;color:#1D4ED8;"><b>You asked about:</b> ${esc(service)}</td></tr></table></td></tr>
+<tr><td style="padding:0 0 14px;${FONT}font-size:12px;font-weight:700;letter-spacing:0.08em;color:#64748B;">WHAT HAPPENS NEXT</td></tr>
+${step(1, "We review your business", "We go through your website, ads and enquiry flow the way a customer would.")}
+${step(2, "You get a 15-minute walkthrough", "We show you what we found, ranked by how much it's likely costing you.")}
+${step(3, "You decide", "If something is worth fixing, we propose a fixed-price pilot. If not, you keep the findings.")}
+<tr><td style="padding:8px 0 0;${FONT}font-size:14px;line-height:1.6;color:#475569;">Want to add anything? Just reply to this email${whatsapp}.</td></tr>
+</table>
+</td></tr>`;
+
+  return shell(
+    `Your free audit request — ${data.companyName}`,
+    inner,
+    `© ${new Date().getFullYear()} ${esc(data.companyName)} · ${esc(data.contactEmail)}<br>You're getting this because you requested an audit on our website.`,
+  );
 }
