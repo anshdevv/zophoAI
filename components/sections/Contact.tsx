@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
@@ -31,6 +31,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 
 export default function ContactForm({ defaultService }: { defaultService?: ServiceValue }) {
   const [status, setStatus] = useState<Status>("idle");
+  const shownAt = useRef(Date.now());
   const [errorMessage, setErrorMessage] = useState("");
   const [sentTo, setSentTo] = useState<{ name: string; email: string; site: string }>({ name: "", email: "", site: "" });
 
@@ -62,13 +63,14 @@ export default function ContactForm({ defaultService }: { defaultService?: Servi
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, elapsedMs: Date.now() - shownAt.current }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.success) throw new Error(json.error || "We couldn't send your request just now.");
       setSentTo({ name: data.name.trim().split(/\s+/)[0], email: data.email.trim(), site: data.website?.trim() || "" });
       setStatus("success");
       reset();
+      shownAt.current = Date.now();
     } catch (err) {
       setStatus("error");
       setErrorMessage(err instanceof Error ? err.message : "We couldn't send your request just now.");
