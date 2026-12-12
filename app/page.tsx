@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import SiteShell from "@/components/site/SiteShell";
@@ -13,15 +14,15 @@ export default function Home() {
       {/* Hero */}
       <section className="border-b border-line bg-surface">
         <Container className="flex flex-wrap items-center gap-14 pb-20 pt-32 md:pb-24 md:pt-40">
-          <div className="min-w-0 flex-[1_1_520px]">
+          <div className="min-w-0 flex-[1_1_480px]">
             <p className="mb-5 inline-flex items-center rounded-full border border-brand-200 bg-brand-50 px-3.5 py-1.5 text-sm font-semibold text-brand-dark">
               AI and software studio for the UAE, UK and beyond
             </p>
             <h1 className="text-[clamp(40px,5.6vw,68px)] font-extrabold leading-[1.04] tracking-[-0.035em] text-ink">
               More customers from the traffic you already have.
             </h1>
-            <p className="mt-6 max-w-[580px] text-[19px] leading-relaxed text-muted">
-              We find where your website, WhatsApp and ads are losing buyers, then rebuild the systems behind them: websites, apps, AI agents and automation, built by one senior team.
+            <p className="mt-6 max-w-[520px] text-[19px] leading-relaxed text-muted">
+              We find where your website, WhatsApp and ads lose buyers, then build the fix.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <ButtonLink href="/contact" arrow>
@@ -33,8 +34,21 @@ export default function Home() {
             </div>
             <RiskReversal className="mt-8" />
           </div>
-          <div className="w-full min-w-0 max-w-[480px] flex-[1_1_400px]">
-            <AuditCard />
+
+          <div className="relative w-full min-w-0 max-w-[560px] flex-[1_1_420px] sm:pb-20">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[24px] shadow-[0_30px_60px_-30px_rgba(15,23,42,0.35)]">
+              <Image
+                src="/images/hero-checkout.jpg"
+                alt="Customer paying at a shop counter while the owner uses a tablet"
+                fill
+                priority
+                sizes="(max-width: 768px) 100vw, 560px"
+                className="object-cover object-[70%_center]"
+              />
+            </div>
+            <div className="relative z-10 mx-4 -mt-20 sm:absolute sm:-bottom-2 sm:left-[-28px] sm:mx-0 sm:mt-0 sm:w-[340px]">
+              <AuditCard />
+            </div>
           </div>
         </Container>
       </section>
@@ -56,26 +70,25 @@ export default function Home() {
       {/* The problem */}
       <section>
         <Container className="py-24 md:py-[104px]">
-          <SectionTitle
-            eyebrow="Where sales go missing"
-            title="Most lost customers leave without a trace."
-            intro="They don't complain. They just buy somewhere else. These are the three leaks we find most often, and the audit shows you which ones are costing you."
-          />
+          <SectionTitle eyebrow="Where sales go missing" title="Lost customers leave without a trace." />
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {leaks.map((l, i) => (
-              <div key={l.title} className="rounded-2xl border border-line bg-white p-7">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-sm font-extrabold text-red-700">
-                  {i + 1}
-                </span>
-                <h3 className="mt-5 text-xl font-bold text-ink">{l.title}</h3>
-                <p className="mt-3 text-[15px] leading-[1.65] text-muted">{l.text}</p>
+              <div key={l.title} className="overflow-hidden rounded-2xl border border-line bg-white">
+                <div className="relative aspect-[16/10]">
+                  <Image src={l.image.src} alt={l.image.alt} fill sizes="(max-width: 768px) 100vw, 400px" className="object-cover" />
+                  <span className="absolute left-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white text-sm font-extrabold text-red-700 shadow">
+                    {i + 1}
+                  </span>
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-ink">{l.title}</h3>
+                  <p className="mt-2 text-[15px] leading-[1.6] text-muted">{l.text}</p>
+                </div>
               </div>
             ))}
           </div>
           <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-brand-50 px-7 py-6">
-            <p className="flex-[1_1_420px] text-[17px] font-semibold text-ink">
-              Not sure which one is hurting you? That&apos;s exactly what the free audit is for.
-            </p>
+            <p className="flex-[1_1_420px] text-[17px] font-semibold text-ink">Not sure which one is hurting you? The free audit tells you.</p>
             <Link href="/contact" className="inline-flex min-h-[44px] items-center gap-2 font-bold text-brand hover:text-brand-dark">
               Request your audit <ArrowRight size={18} aria-hidden />
             </Link>
@@ -97,16 +110,27 @@ export default function Home() {
               <Link
                 key={s.slug}
                 href={`/services#${s.slug}`}
-                className="group flex flex-col gap-4 rounded-2xl border border-line bg-white p-7 transition duration-150 hover:-translate-y-0.5 hover:border-brand-300"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition duration-150 hover:-translate-y-0.5 hover:border-brand-300"
               >
-                <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand">
-                  <s.icon size={24} strokeWidth={1.8} aria-hidden />
-                </span>
-                <span className="text-xl font-bold text-ink">{s.title}</span>
-                <span className="text-[15px] leading-[1.65] text-muted">{s.short}</span>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-1 text-sm font-bold text-brand">
-                  Learn more <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden />
-                </span>
+                <div className="relative aspect-[16/9] overflow-hidden">
+                  <Image
+                    src={s.image.src}
+                    alt={s.image.alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 400px"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                  <span className="absolute bottom-3 left-3 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-brand shadow">
+                    <s.icon size={20} strokeWidth={1.8} aria-hidden />
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col gap-2 p-6">
+                  <span className="text-xl font-bold text-ink">{s.title}</span>
+                  <span className="text-[15px] leading-[1.6] text-muted">{s.short}</span>
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-bold text-brand">
+                    Learn more <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
@@ -116,19 +140,13 @@ export default function Home() {
       {/* Process */}
       <section className="bg-navy">
         <Container className="py-24 md:py-[104px]">
-          <SectionTitle
-            dark
-            eyebrow="How we work"
-            title="Start free. Pay only once you've seen the value."
-            intro="Every engagement follows the same three steps, so you never commit to more than you've already seen working."
-            className="mb-14"
-          />
+          <SectionTitle dark eyebrow="How we work" title="Start free. Pay once you've seen the value." className="mb-14" />
           <ol className="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]">
             {process.map((p) => (
               <li key={p.step} className="rounded-2xl border border-navy-line bg-navy-card p-8">
                 <p className="text-[44px] font-extrabold tracking-[-0.03em] text-brand-400">{p.step}</p>
                 <h3 className="mb-2.5 mt-5 text-[22px] font-bold text-white">{p.title}</h3>
-                <p className="text-base leading-[1.65] text-slate-300">{p.text}</p>
+                <p className="text-base leading-[1.6] text-slate-300">{p.text}</p>
               </li>
             ))}
           </ol>
@@ -143,11 +161,7 @@ export default function Home() {
       {/* AI showcase */}
       <section>
         <Container className="py-24 md:py-[104px]">
-          <SectionTitle
-            eyebrow="AI that does real work"
-            title="Built into the channels your customers already use."
-            className="mb-12"
-          />
+          <SectionTitle eyebrow="AI that does real work" title="Built into the channels your customers use." className="mb-12" />
           <div className="flex flex-wrap gap-5">
             <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-5 rounded-[20px] border border-line bg-surface p-7">
               <div className="flex items-center justify-between gap-3">
@@ -155,19 +169,15 @@ export default function Home() {
                 <span className="rounded-full border border-line bg-white px-2.5 py-1 text-xs font-bold text-muted">Example</span>
               </div>
               <ChatDemo />
-              <p className="text-[15px] leading-relaxed text-muted">
-                Answers in seconds, qualifies the buyer and books the viewing in English or Arabic, then hands your team a summary. At 3 am as well as 3 pm.
-              </p>
+              <p className="text-[15px] leading-relaxed text-muted">Answers, qualifies and books in English or Arabic. At 3 am as well as 3 pm.</p>
             </div>
             <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-5 rounded-[20px] border border-line bg-surface p-7">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-lg font-bold text-ink">AI product photoshoot</h3>
-                <span className="rounded-full border border-line bg-white px-2.5 py-1 text-xs font-bold text-muted">From one packshot</span>
+                <span className="rounded-full border border-line bg-white px-2.5 py-1 text-xs font-bold text-muted">Illustrative</span>
               </div>
               <PhotoSet />
-              <p className="text-[15px] leading-relaxed text-muted">
-                New scenes, angles and seasonal sets every month from the photos you already have, sized for every placement. No studio, no models, no waiting.
-              </p>
+              <p className="text-[15px] leading-relaxed text-muted">New scenes every month from photos you already have. No studio needed.</p>
             </div>
           </div>
         </Container>
@@ -175,26 +185,31 @@ export default function Home() {
 
       {/* Why us */}
       <section className="border-y border-line bg-surface">
-        <Container className="flex flex-wrap gap-12 py-24 md:py-[104px]">
-          <div className="min-w-0 flex-[1_1_340px]">
-            <SectionTitle
-              eyebrow={`Why ${siteConfig.name}`}
-              title="Working with us is low-risk by design."
-              intro="Most agencies ask you to commit before you've seen anything. We do the opposite."
-            />
-            <div className="mt-8">
+        <Container className="flex flex-wrap items-center gap-12 py-24 md:py-[104px]">
+          <div className="min-w-0 flex-[1_1_420px]">
+            <SectionTitle eyebrow={`Why ${siteConfig.name}`} title="Low-risk by design." />
+            <div className="mt-8 grid gap-x-6 gap-y-7 sm:grid-cols-2">
+              {reasons.map((r) => (
+                <div key={r.title}>
+                  <h3 className="text-lg font-bold text-ink">{r.title}</h3>
+                  <p className="mt-1.5 text-[15px] leading-[1.6] text-muted">{r.text}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-9">
               <ButtonLink href="/about" variant="outline">
                 How we operate
               </ButtonLink>
             </div>
           </div>
-          <div className="grid min-w-0 flex-[2_1_560px] gap-5 sm:grid-cols-2">
-            {reasons.map((r) => (
-              <div key={r.title} className="rounded-2xl border border-line bg-white p-7">
-                <h3 className="text-lg font-bold text-ink">{r.title}</h3>
-                <p className="mt-2.5 text-[15px] leading-[1.65] text-muted">{r.text}</p>
-              </div>
-            ))}
+          <div className="relative aspect-[4/3] min-w-0 flex-[1_1_420px] overflow-hidden rounded-[24px]">
+            <Image
+              src="/images/team.jpg"
+              alt="Three people laughing together while working on laptops"
+              fill
+              sizes="(max-width: 768px) 100vw, 560px"
+              className="object-cover"
+            />
           </div>
         </Container>
       </section>
@@ -205,9 +220,19 @@ export default function Home() {
           <SectionTitle eyebrow="Who we work with" title="We know where each industry loses customers." className="mb-12" />
           <div className="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(250px,1fr))]">
             {industries.map((ind) => (
-              <div key={ind.title} className="rounded-2xl border border-line bg-white p-7">
-                <h3 className="mb-2.5 text-[19px] font-bold text-ink">{ind.title}</h3>
-                <p className="text-[15px] leading-[1.65] text-muted">{ind.text}</p>
+              <div key={ind.title} className="group relative aspect-[4/5] overflow-hidden rounded-2xl">
+                <Image
+                  src={ind.image.src}
+                  alt={ind.image.alt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 300px"
+                  className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-6">
+                  <h3 className="text-[21px] font-bold text-white">{ind.title}</h3>
+                  <p className="mt-1.5 text-[15px] leading-[1.5] text-slate-200">{ind.text}</p>
+                </div>
               </div>
             ))}
           </div>
@@ -226,8 +251,8 @@ export default function Home() {
               Anything else?{" "}
               <Link href="/contact" className="font-bold text-brand hover:text-brand-dark">
                 Send us a message
-              </Link>{" "}
-              and we&apos;ll answer it directly.
+              </Link>
+              .
             </p>
           </div>
           <div className="min-w-0 flex-[2_1_560px]">

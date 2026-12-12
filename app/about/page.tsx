@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import SiteShell from "@/components/site/SiteShell";
 import { ButtonLink, Container, Eyebrow, PageHero, SectionTitle } from "@/components/site/ui";
 import { CtaBand } from "@/components/site/blocks";
@@ -14,19 +15,19 @@ export const metadata: Metadata = {
 const principles = [
   {
     title: "Show the problem before the pitch",
-    text: "Every conversation starts with evidence from your own website, ads or enquiry flow. If we can't show you what's wrong, we won't sell you a fix.",
+    text: "Every conversation starts with evidence from your own site. No evidence, no pitch.",
   },
   {
     title: "Fixed scope and price to start",
-    text: "Your first project is a pilot with one deliverable and one price, agreed in writing before any work begins.",
+    text: "One deliverable, one price, agreed in writing first.",
   },
   {
     title: "Senior people on your work",
-    text: "The person you meet is the person who builds. No hand-off to a junior team once the contract is signed.",
+    text: "The person you meet is the person who builds.",
   },
   {
     title: "Built to be handed over",
-    text: "You own the code, accounts and documentation. If you ever want to take it in-house, everything is ready to move.",
+    text: "You own the code, accounts and docs. Ready to move in-house any time.",
   },
 ];
 
@@ -44,7 +45,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About"
         title="A small senior team that builds what it sells."
-        intro={`${siteConfig.name} is an AI and software studio founded by an AI engineer. We work with growing companies that need their website, systems and AI to bring in revenue, not just look modern.`}
+        intro={`${siteConfig.name} is a founder-led AI and software studio. We build websites, systems and AI that bring in revenue.`}
       />
 
       {/* Founder */}
@@ -55,19 +56,23 @@ export default function AboutPage() {
             <h2 className="text-[clamp(30px,3.4vw,42px)] font-extrabold leading-[1.12] tracking-[-0.03em] text-ink">
               Most businesses don&apos;t need more software. They need the right system, built properly.
             </h2>
-            <div className="mt-6 space-y-4 text-[17px] leading-[1.75] text-muted">
-              <p>
-                {siteConfig.founderName} started {siteConfig.name} after seeing the same pattern again and again: companies paying for websites that didn&apos;t convert, tools that didn&apos;t talk to each other, and AI projects that never left the demo stage.
-              </p>
-              <p>
-                So we work the other way round. First we find exactly where a business is losing customers. Then we build the complete system that fixes it, and we stay accountable for the result, not the hours.
-              </p>
+            <p className="mt-6 text-[17px] leading-[1.75] text-muted">
+              {siteConfig.founderName} kept seeing sites that didn&apos;t convert and AI projects stuck at the demo stage. So we work the other way round: find where customers are lost, build the fix, and stay accountable for the result.
+            </p>
+            <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-[20px]">
+              <Image
+                src="/images/team.jpg"
+                alt="Three people laughing together while working on laptops"
+                fill
+                sizes="(max-width: 768px) 100vw, 640px"
+                className="object-cover"
+              />
             </div>
           </div>
 
           <figure className="min-w-0 flex-[1_1_360px] self-start rounded-[20px] border border-line bg-surface p-8">
             <blockquote className="text-xl font-semibold leading-[1.55] text-ink">
-              &ldquo;If I can&apos;t show you what&apos;s costing you customers on your own website, I shouldn&apos;t be asking for your budget. That&apos;s why every project starts with a free audit.&rdquo;
+              &ldquo;If I can&apos;t show you what&apos;s costing you customers, I shouldn&apos;t ask for your budget. That&apos;s why we start with a free audit.&rdquo;
             </blockquote>
             <figcaption className="mt-7 flex items-center gap-4 border-t border-line pt-6">
               <span
@@ -102,13 +107,15 @@ export default function AboutPage() {
       </section>
 
       {/* Time zones */}
-      <section className="bg-navy">
+      <section className="relative isolate overflow-hidden bg-navy">
+        <Image src="/images/dubai.jpg" alt="" fill sizes="100vw" className="-z-10 object-cover opacity-50" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy/60 via-navy/75 to-navy/95" aria-hidden />
         <Container className="py-24 md:py-[104px]">
           <SectionTitle
             dark
             eyebrow="Working together"
             title="Our day overlaps yours."
-            intro={`Our team is based in ${siteConfig.location}. Our core hours cover the full UAE working day and the UK morning, with weekly calls and a shared channel for everything in between.`}
+            intro={`Based in ${siteConfig.location}, covering the full UAE day and the UK morning.`}
             className="mb-12"
           />
           <div className="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
@@ -129,7 +136,7 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      <CtaBand title="Let's see if we're a fit." text="The free audit is the quickest way to find out. You'll know within one business day what we'd fix first, and you keep the findings either way." />
+      <CtaBand title="Let's see if we're a fit." text="The free audit is the quickest way to find out." />
     </SiteShell>
   );
 }

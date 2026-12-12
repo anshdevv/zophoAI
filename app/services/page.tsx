@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import SiteShell from "@/components/site/SiteShell";
@@ -20,7 +21,7 @@ export default function ServicesPage() {
       <PageHero
         eyebrow="Services"
         title="Everything it takes to win and keep customers online."
-        intro="Six services, one senior team. Start with whatever is costing you the most today, prove it works with a fixed-price pilot, then add the rest."
+        intro="Six services, one senior team. Start with what costs you most, prove it with a pilot, then add the rest."
       >
         <nav aria-label="Services on this page" className="mt-9 flex flex-wrap gap-2.5">
           {services.map((s) => (
@@ -60,9 +61,14 @@ export default function ServicesPage() {
                 </Link>
               </div>
             </div>
-            <div className="min-w-0 flex-[1_1_400px] self-start rounded-2xl border border-line bg-white p-8">
-              <p className="mb-[18px] text-[13px] font-bold tracking-[0.08em] text-muted">WHAT YOU GET</p>
-              <CheckList items={s.includes} />
+            <div className="min-w-0 flex-[1_1_400px] self-start overflow-hidden rounded-2xl border border-line bg-white">
+              <div className="relative aspect-[16/9]">
+                <Image src={s.image.src} alt={s.image.alt} fill sizes="(max-width: 768px) 100vw, 520px" className="object-cover" />
+              </div>
+              <div className="p-7">
+                <p className="mb-[18px] text-[13px] font-bold tracking-[0.08em] text-muted">WHAT YOU GET</p>
+                <CheckList items={s.includes} />
+              </div>
             </div>
           </Container>
         </section>
@@ -75,28 +81,28 @@ export default function ServicesPage() {
             dark
             eyebrow="How to start"
             title="Three ways to work with us."
-            intro="Every price is fixed and agreed in writing before work begins. No hourly billing, no surprise invoices."
+            intro="Every price fixed and agreed in writing first. No hourly billing."
             className="mb-12"
           />
           <div className="grid items-stretch gap-5 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]">
             <Plan
               name="Free audit"
               price="Free"
-              text="A 15-minute walkthrough of what's costing you customers on your website and enquiry flow. You keep the findings."
+              text="A 15-minute walkthrough of what's costing you customers. You keep the findings."
               cta="Request an audit"
             />
             <Plan
               featured
               name="Pilot"
               price={pilotPriceLabel()}
-              text="Two to three weeks, one clear deliverable, one fixed price. Judge our work on something real before committing to more."
+              text="Two to three weeks, one deliverable, one fixed price."
               cta="Start with a pilot"
             />
             <Plan
               name="Dedicated squad"
               price={squadPriceLabel()}
               suffix={squadPriceLabel() !== "Monthly" ? " / month" : ""}
-              text="A small senior team with weekly releases, a shared roadmap and one point of contact who owns the outcome with you."
+              text="A senior team shipping weekly, with one point of contact."
               cta="Talk to us"
             />
           </div>
@@ -105,7 +111,7 @@ export default function ServicesPage() {
 
       <CtaBand
         title="Not sure which service you need?"
-        text="Start with the free audit. We'll tell you where you're losing customers and what we'd build first, in plain language."
+        text="Start with the free audit. We'll tell you what to fix first."
       />
     </SiteShell>
   );
